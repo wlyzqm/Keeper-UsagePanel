@@ -757,11 +757,15 @@ impl Keeper {
                     .map(|model| s(model, "model"))
                     .filter(|model| !model.is_empty())
                     .collect::<Vec<_>>();
+                let cost_summary = analysis
+                    .get("cost_summary")
+                    .filter(|summary| summary.is_object())
+                    .unwrap_or(&analysis["cost_breakdown"]);
                 let cost_coverage = json!({
                     "total_models": models.len(),
                     "priced_models": models.len().saturating_sub(unpriced_models.len()),
                     "unpriced_models": unpriced_models,
-                    "complete": analysis["cost_breakdown"]["cost_available"] == true,
+                    "complete": cost_summary["cost_available"] == true,
                 });
                 return Ok(
                     json!({"overview":overview,"activity":totals(&analysis),"cost_coverage":cost_coverage}),

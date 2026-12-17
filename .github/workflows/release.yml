@@ -91,8 +91,8 @@ jobs:
           portable = 'KeeperUsagePanel.exe'
           installed = f'KeeperUsagePanel_{version}_x64-setup.exe'
           notes = '\n'.join([
-              '- 额度历史页恢复稳定的外层纵向滚动，页面内容始终可达。',
-              '- 额度周期在重置记录较多时改为内部滚动并固定表头，不再挤压额度变化效率表。',
+              '- 适配 CPA Usage Keeper 2.2.2 的成本总额和凭证分布接口，兼容旧版返回。',
+              '- 新版接口不再提供成本分项时，仅显示服务端提供的总额，不把缺失分项显示为零。',
           ])
           update = {
               'version': version,
@@ -156,8 +156,8 @@ jobs:
             const body = [
               `Windows 10 / 11 x64 · Keeper UsagePanel ${version}`,
               '',
-              '- 额度历史页恢复稳定的外层纵向滚动，页面内容始终可达。',
-              '- 额度周期在重置记录较多时改为内部滚动并固定表头，不再挤压额度变化效率表。',
+              '- 适配 CPA Usage Keeper 2.2.2 的成本总额和凭证分布接口，兼容旧版返回。',
+              '- 新版接口不再提供成本分项时，仅显示服务端提供的总额，不把缺失分项显示为零。',
               `- Keeper 请求按管理员或 sk 登录写入 Keeper-UsagePanel_${version} User-Agent；未改变连接参数时保存设置不重复登录。`,
               '- setup.exe：安装版；缺少 WebView2 时联网安装。',
               '- win-x64.zip：便携版、使用说明与界面预览；需已有 WebView2。',

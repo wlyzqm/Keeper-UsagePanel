@@ -137,6 +137,13 @@ export function createPreview(search) {
     auth_files_composition: [{ ...composition[0], label: "个人账户 · Codex" }],
     ai_provider_composition: [{ ...composition[0], label: "OpenAI" }],
   };
+  if (search.get("keeper") === "2.2.2") {
+    const { total_cost_usd, cost_available } = analysis.cost_breakdown;
+    analysis.cost_summary = { total_cost_usd, cost_available };
+    analysis.credentials_composition = analysis.auth_files_composition;
+    delete analysis.cost_breakdown;
+    delete analysis.auth_files_composition;
+  }
   return {
     on: async (name, fn) => {
       listeners.set(name, [...(listeners.get(name) || []), fn]);

@@ -368,7 +368,7 @@ try {
   await page.screenshot({ path: ".cache/screenshots/settings-behavior.png" });
   await page.locator('[data-settings-tab="updates"]').click();
   assert.ok(
-    (await page.locator("#update-center").innerText()).includes("0.5.6"),
+    (await page.locator("#update-center").innerText()).includes("0.5.7"),
   );
   await page.screenshot({ path: ".cache/screenshots/settings-updates.png" });
   await page.locator('[data-action="check-update"]').click();
@@ -781,6 +781,26 @@ try {
     "缓存读取率",
   ]);
   await page.screenshot({ path: ".cache/screenshots/cost-none.png" });
+  for (const [keeper, labels] of [
+    ["legacy", ["总成本", "普通输入", "缓存读取", "缓存写入", "输出"]],
+    ["2.2.2", ["总成本"]],
+  ]) {
+    await page.goto(`http://127.0.0.1:1420/?preview=1&keeper=${keeper}`);
+    await page.locator(".metric-value").first().waitFor();
+    await page.locator("[data-tab=analysis]").click();
+    await page.locator(".metric-value").first().waitFor();
+    assert.deepEqual(
+      await page.locator(".metric-label").allTextContents(),
+      labels,
+    );
+    assert.equal(
+      await page.locator(".metric-value").first().innerText(),
+      "$42.8965",
+    );
+    await page.locator("[data-tab=distribution]").click();
+    await page.locator('[data-value="credentials_composition"]').click();
+    await page.getByText("个人账户 · Codex", { exact: true }).waitFor();
+  }
   // Controlled preview delivery checks that smoothing affects the widget only.
   await page.goto("http://127.0.0.1:1420/?preview=1&manual");
   await page.locator(".metric-value").first().waitFor();

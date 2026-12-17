@@ -314,7 +314,7 @@ function renderFilters() {
 }
 function scope() {
   const accountOverview = state.tab === "accounts" && !state.accountDetail;
-  return `<div class="section-top"><h2>${state.tab === "summary" ? "用量概览" : state.tab === "analysis" ? "成本拆分" : state.tab === "latency" ? "延迟诊断" : state.tab === "distribution" ? "用量分布" : accountOverview ? "认证账户" : "账户详情"}</h2>${accountOverview ? `<span class="scope-tag">实时总览</span>` : `<span class="scope-tag" title="${e(scopeLabel())}">${e(ranges[state.range])} · ${e(scopeLabel())}</span>`}</div>`;
+  return `<div class="section-top"><h2>${state.tab === "summary" ? "用量概览" : state.tab === "analysis" ? "成本分析" : state.tab === "latency" ? "延迟诊断" : state.tab === "distribution" ? "用量分布" : accountOverview ? "认证账户" : "账户详情"}</h2>${accountOverview ? `<span class="scope-tag">实时总览</span>` : `<span class="scope-tag" title="${e(scopeLabel())}">${e(ranges[state.range])} · ${e(scopeLabel())}</span>`}</div>`;
 }
 function empty(title, text, retry = true) {
   return `<div class="empty"><div class="empty-icon">${icon("link")}</div><h2>${e(title)}</h2><p>${e(text)}</p>${retry ? '<button class="small-button" data-action="refresh">重新读取</button>' : ""}</div>`;
@@ -386,7 +386,7 @@ function summary(data) {
     `<div id="live-summary">${liveSummary()}</div>` +
     (state.access?.role === "api_key_viewer"
       ? note(
-          "sk 只读权限 · 仅显示此 Key 用量；Keeper 未向此角色开放成本拆分、延迟诊断和认证账户指标。",
+          "sk 只读权限 · 仅显示此 Key 用量；Keeper 未向此角色开放成本分析、延迟诊断和认证账户指标。",
         )
       : state.key
         ? note(
@@ -401,7 +401,14 @@ function liveSummary() {
   return `<div class="live-strip">${icon("shield")}<div><strong>${e(s.health.label)} <span>· ${s.health.basis === "key_requests" ? "此 Key 近 5 小时请求失败" : "近 5 小时认证失败"} ${number(s.health.failure)} 次</span></strong><p>${state.error ? "连接中断，等待重新采样" : s.delta.baseline ? "采样基线已建立，等待下一次更新" : `${Number(s.delta.seconds).toFixed(1)} 秒新增：输入 ${number(s.delta.input_tokens)} · 输出 ${number(s.delta.output_tokens)}`}</p></div></div>`;
 }
 function costs(data) {
-  const b = data.cost_breakdown || {};
+  const summary = data.cost_summary ?? data.cost_breakdown ?? {};
+  const breakdown = data.cost_breakdown ?? {};
+  const components = [
+    ["uncached_input_cost_usd", "普通输入", "不含缓存读 / 写"],
+    ["cache_read_cost_usd", "缓存读取"],
+    ["cache_write_cost_usd", "缓存写入"],
+    ["output_cost_usd", "输出", "包含推理输出"],
+  ];
   const coverage = costCoverage(data.model_efficiency || []);
   const coverageNote = coverage.complete
     ? ""
@@ -412,17 +419,12 @@ function costs(data) {
     scope() +
     coverageNote +
     cards([
-      costMetric(b, "total_cost_usd", coverage, "总成本", "API 等价估算"),
-      costMetric(
-        b,
-        "uncached_input_cost_usd",
-        coverage,
-        "普通输入",
-        "不含缓存读 / 写",
-      ),
-      costMetric(b, "cache_read_cost_usd", coverage, "缓存读取"),
-      costMetric(b, "cache_write_cost_usd", coverage, "缓存写入"),
-      costMetric(b, "output_cost_usd", coverage, "输出", "包含推理输出"),
+      costMetric(summary, "total_cost_usd", coverage, "总成本", "API 等价估算"),
+      ...components
+        .filter(([key]) => Number.isFinite(breakdown[key]))
+        .map(([key, label, hint]) =>
+          costMetric(breakdown, key, coverage, label, hint),
+        ),
     ]) +
     heading("模型效率") +
     table(
@@ -469,15 +471,19 @@ function distribution(data) {
   const fields = [
     ["model_composition", "按模型"],
     ["api_key_composition", "按 Key"],
-    ["auth_files_composition", "按认证账户"],
+    ["credentials_composition", "按认证账户"],
     ["ai_provider_composition", "按提供商"],
   ];
+  const composition =
+    state.distribution === "credentials_composition"
+      ? (data.credentials_composition ?? data.auth_files_composition)
+      : data[state.distribution];
   return (
     scope() +
     `<div class="subnav">${fields.map(([id, label]) => `<button data-pick="distribution" data-value="${id}" class="${state.distribution === id ? "active" : ""}">${label}</button>`).join("")}</div>` +
     table(
       ["名称", "Token", "占比", "请求", "成本"],
-      [...(data[state.distribution] || [])]
+      [...(composition || [])]
         .sort((a, b) => b.total_tokens - a.total_tokens)
         .map((m) => [
           m.label,

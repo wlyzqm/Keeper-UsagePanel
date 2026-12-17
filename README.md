@@ -12,7 +12,7 @@ Keeper UsagePanel 是面向 Windows 10 / 11 x64 的 [CPA Usage Keeper](https://g
 - **管理员总览**：支持今日、近 7 天、近 30 天和自定义日期范围，可查看全部 Key 或按 Key owner 筛选，并提供用量、成本、延迟、分布和认证账户信息。部分计价时仅展示已知成本小计；全部已用模型均已计价时不显示额外提醒，全部已用模型均未计价时隐藏成本入口与总览成本卡。账户一级列表会批量刷新用量、剩余额度和健康指标，点击后进入单账户详情。
 - **状态与主题**：以健康状态点和文字结论展示连接及请求状态，支持浅色、深色主题、预设或自定义主题色和自定义悬浮窗字体。
 - **更新管理**：每次启动读取一次 GitHub Release 固定更新清单，也可在设置中手动检查；不使用受共享 IP 额度限制的 GitHub REST API。发现新版本时只在面板显示入口，用户点击后才展示更新说明和升级选项。支持跳过版本及一键静默更新，安装版静默覆盖，便携版原位替换并重启；检查与下载沿用 Keeper 连接的代理和证书设置，安装前校验 SHA-256。
-- **安全连接**：支持 Keeper 管理员密码或 API Key（sk）登录、HTTP/SOCKS5 代理；请求使用 `Keeper-UsagePanel_0.5.6 admin` 或 `Keeper-UsagePanel_0.5.6 sk` 标识会话，未改变连接参数时保存设置不会重复登录。凭据和代理认证信息使用 Windows DPAPI 加密保存在当前用户配置中，连接失败时可复制脱敏 ERRLOG 排查代理、DNS、TLS 与超时问题。受信任内网代理使用未知 CA 时可显式关闭 HTTPS 证书验证，但建议优先安装内网 CA。
+- **安全连接**：支持 Keeper 管理员密码或 API Key（sk）登录、HTTP/SOCKS5 代理；请求使用 `Keeper-UsagePanel_0.5.7 admin` 或 `Keeper-UsagePanel_0.5.7 sk` 标识会话，未改变连接参数时保存设置不会重复登录。凭据和代理认证信息使用 Windows DPAPI 加密保存在当前用户配置中，连接失败时可复制脱敏 ERRLOG 排查代理、DNS、TLS 与超时问题。受信任内网代理使用未知 CA 时可显式关闭 HTTPS 证书验证，但建议优先安装内网 CA。
 - **快捷入口**：可从详情窗口在系统默认浏览器中打开 Keeper 用量控制台和 CPA 控制台。
 
 ### API Key（sk）只读视图
@@ -40,7 +40,7 @@ sk 登录仅展示当前 Key 可访问的用量与健康数据，不开放管理
 | [CPA Usage Keeper](https://github.com/Willxup/cpa-usage-keeper)    | 本项目的直接数据源，负责持久化和聚合 CPA 用量，并提供统计与认证接口。  |
 | [CLIProxyAPI（CPA）](https://github.com/router-for-me/CLIProxyAPI) | 产生模型请求和用量数据；Keeper 从 CPA 采集数据，本项目不直接连接 CPA。 |
 
-使用前需要先部署并正确配置 CPA 与 Keeper，确保 Keeper 能够持续采集 CPA 用量。
+使用前需要先部署并正确配置 CPA 与 Keeper，确保 Keeper 能够持续采集 CPA 用量。面板 0.5.7 已验证 Keeper [2.2.2](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.2) 的 API，并兼容旧版成本与认证账户分布字段。Keeper 2.2.2 仅提供维度聚合与成本总额，不再提供输入、输出及缓存费用分项。
 
 ## 如何使用
 

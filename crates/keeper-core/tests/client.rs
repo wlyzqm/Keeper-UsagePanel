@@ -181,7 +181,7 @@ async fn readonly_account_quota_and_request_routes() {
     assert!(requests[7].contains("source=auth%2Findex"));
     assert!(requests.iter().all(|request| request
         .to_lowercase()
-        .contains("user-agent: keeper-usagepanel_0.5.6 admin")));
+        .contains("user-agent: keeper-usagepanel_0.5.7 admin")));
 }
 
 #[tokio::test]
@@ -224,6 +224,30 @@ async fn summary_reports_partial_and_missing_cost_coverage() {
         task.await.unwrap();
     }
 }
+#[tokio::test]
+async fn summary_reads_current_and_legacy_cost_coverage() {
+    for field in ["cost_summary", "cost_breakdown"] {
+        let mut analysis = json!({
+            "model_efficiency": [{"model":"priced","requests":2,"total_tokens":300,"cost_available":true}]
+        });
+        analysis[field] = json!({"total_cost_usd":1.25,"cost_available":true});
+        let (url, _, task) = server(vec![
+            (204, json!(null)),
+            (
+                200,
+                json!({"usage":{"total_tokens":300},"summary":{"total_cost":1.25,"cost_available":true}}),
+            ),
+            (200, analysis),
+        ])
+        .await;
+        let client = Keeper::new(&url, "", false).unwrap();
+        let summary = client.view("summary", Query::default()).await.unwrap();
+        assert_eq!(summary["cost_coverage"]["complete"], true, "{field}");
+        assert_eq!(summary["overview"]["summary"]["total_cost"], 1.25);
+        task.await.unwrap();
+    }
+}
+
 #[test]
 fn error_pages_report_only_matching_page_count() {
     let now = chrono::DateTime::parse_from_rfc3339("2026-08-26T12:00:00+08:00")
@@ -429,7 +453,7 @@ async fn sk_uses_only_own_endpoints_and_rejects_admin_views() {
     assert!(requests[0].contains(r#""apiKey":"sk-fixture-only""#));
     assert!(requests[0]
         .to_lowercase()
-        .contains("user-agent: keeper-usagepanel_0.5.6 sk"));
+        .contains("user-agent: keeper-usagepanel_0.5.7 sk"));
     assert!(requests[1].contains("/auth/session "));
     assert!(requests[3].contains("key-activity?range=5h"));
     assert!(requests
