@@ -1185,6 +1185,12 @@ summary::-webkit-details-marker {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.account-quota-line strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .account-quota-line b {
   display: block;
   height: 5px;

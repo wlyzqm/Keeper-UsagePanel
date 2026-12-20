@@ -181,7 +181,7 @@ async fn readonly_account_quota_and_request_routes() {
     assert!(requests[7].contains("source=auth%2Findex"));
     assert!(requests.iter().all(|request| request
         .to_lowercase()
-        .contains("user-agent: keeper-usagepanel_0.5.7 admin")));
+        .contains(concat!("user-agent: keeper-usagepanel_", env!("CARGO_PKG_VERSION"), " admin"))));
 }
 
 #[tokio::test]
@@ -453,7 +453,7 @@ async fn sk_uses_only_own_endpoints_and_rejects_admin_views() {
     assert!(requests[0].contains(r#""apiKey":"sk-fixture-only""#));
     assert!(requests[0]
         .to_lowercase()
-        .contains("user-agent: keeper-usagepanel_0.5.7 sk"));
+        .contains(concat!("user-agent: keeper-usagepanel_", env!("CARGO_PKG_VERSION"), " sk")));
     assert!(requests[1].contains("/auth/session "));
     assert!(requests[3].contains("key-activity?range=5h"));
     assert!(requests

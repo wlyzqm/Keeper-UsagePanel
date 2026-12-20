@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { WidgetDeltaDisplay } from "./widget-state.js";
 import { icon } from "./icons.js";
+import { quotaDisplay } from "./quota-state.js";
 import { aggregateCostState, costCoverage } from "./cost-state.js";
 import {
   escape as e,
@@ -549,15 +550,22 @@ function accountBody(account, data) {
       any = true;
       html +=
         table(
-          ["额度窗口", "剩余额度", "重置时间", "周期 Token", "周期成本"],
+          [
+            "账户额度",
+            quota.some((m) => m.metric) ? "额度 / 状态" : "剩余额度",
+            quota.some((m) => m.expiresAt) ? "重置 / 到期" : "重置时间",
+            "周期 Token",
+            "周期成本",
+          ],
           quota.map((m) => {
-            const remaining = quotaRemaining(m);
+            const dates = [
+              m.resetAt && `重置 ${time(m.resetAt)}`,
+              m.expiresAt && `到期 ${time(m.expiresAt)}`,
+            ].filter(Boolean);
             return [
               m.label || m.key,
-              remaining == null
-                ? m.remaining || "—"
-                : `${remaining.toFixed(1)}%`,
-              time(m.resetAt),
+              quotaDisplay(m, 1).text,
+              m.expiresAt ? dates : time(m.resetAt),
               number(m.window_usage_tokens),
               money(m.window_usage_cost),
             ];
@@ -720,13 +728,6 @@ const quotaItemsByAccount = (accounts, items) => {
   });
   return map;
 };
-const quotaRemaining = (quota) => {
-  if (quota?.remainingFraction != null)
-    return Math.max(0, Math.min(100, Number(quota.remainingFraction) * 100));
-  if (quota?.usedPercent != null)
-    return Math.max(0, Math.min(100, 100 - Number(quota.usedPercent)));
-  return null;
-};
 const healthBars = (health = {}) => {
   const buckets = health.buckets || health.timeline || [];
   if (!buckets.length) {
@@ -808,8 +809,9 @@ function accountsOverview(data) {
           quotas.length
             ? quotas
                 .map((quota) => {
-                  const remaining = quotaRemaining(quota);
-                  return `<div class="account-quota-line"><span><small title="${e(quota.label || quota.key || "额度")}">${e(quota.label || quota.key || "额度")}</small><strong class="num">${remaining == null ? "—" : `${remaining.toFixed(0)}%`}</strong></span><b><i style="width:${remaining ?? 0}%" class="${remaining != null && remaining <= 20 ? "warn" : ""}"></i></b></div>`;
+                  const { text, percent } = quotaDisplay(quota);
+                  const bar = percent === null ? "" : `<b><i style="width:${percent}%" class="${percent <= 20 ? "warn" : ""}"></i></b>`;
+                  return `<div class="account-quota-line"><span><small title="${e(quota.label || quota.key || "额度")}">${e(quota.label || quota.key || "额度")}</small><strong class="num" title="${e(text)}">${e(text)}</strong></span>${bar}</div>`;
                 })
                 .join("")
             : '<div class="account-quota-empty">暂无缓存额度</div>'

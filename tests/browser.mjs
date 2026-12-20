@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createServer } from "vite";
 import { chromium } from "playwright-core";
+const { version } = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+);
 await mkdir(".cache/screenshots", { recursive: true });
 const server = await createServer({
   server: { host: "127.0.0.1", port: 1420 },
@@ -368,7 +371,7 @@ try {
   await page.screenshot({ path: ".cache/screenshots/settings-behavior.png" });
   await page.locator('[data-settings-tab="updates"]').click();
   assert.ok(
-    (await page.locator("#update-center").innerText()).includes("0.5.7"),
+    (await page.locator("#update-center").innerText()).includes(version),
   );
   await page.screenshot({ path: ".cache/screenshots/settings-updates.png" });
   await page.locator('[data-action="check-update"]').click();
@@ -1082,9 +1085,26 @@ try {
       await context.close();
     }
   }
+  const balancePage = await browser.newPage({
+    viewport: { width: 1024, height: 820 },
+  });
+  balancePage.on("pageerror", (error) => errors.push(error.message));
+  await balancePage.goto("http://127.0.0.1:1420/?preview=1&quota=balance");
+  await balancePage.locator("[data-tab=accounts]").click();
+  const balanceCard = balancePage.locator(".account-overview-card").first();
+  await balanceCard.waitFor();
+  assert.deepEqual(
+    await balanceCard.locator(".account-quota-line strong").allTextContents(),
+    ["0 积分", "12.50 USD", "2 次", "0%"],
+  );
+  assert.equal(await balanceCard.locator(".account-quota-line b").count(), 1);
+  await balanceCard.locator("[data-account-open]").click();
+  await balancePage.getByText(/^到期 01\/01 08:00:00$/).waitFor();
+  await balancePage.close();
+
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: browser rendering, four-section settings and manual update, passive update entry, complete/partial cost notices, all-account summary, three- and four-quota card layouts with remaining percentages, compact account detail, full-width synchronized request/quota-efficiency sliders without the clipped footer note, key/date filters, sk permissions, themes, error states, native-size and docked-edge layouts, startup edge-state races and missed-event recovery, contrast and DPI rendering.",
+    "PASS: browser rendering, four-section settings and manual update, passive update entry, complete/partial cost notices, all-account summary, three- and four-quota card layouts with remaining percentages, compact account detail, scalar quota and expiry, full-width synchronized request/quota-efficiency sliders without the clipped footer note, key/date filters, sk permissions, themes, error states, native-size and docked-edge layouts, startup edge-state races and missed-event recovery, contrast and DPI rendering.",
   );
 } finally {
   await browser?.close();

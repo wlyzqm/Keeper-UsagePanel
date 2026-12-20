@@ -42,6 +42,8 @@ sk 登录仅展示当前 Key 可访问的用量与健康数据，不开放管理
 
 使用前需要先部署并正确配置 CPA 与 Keeper，确保 Keeper 能够持续采集 CPA 用量。面板 0.5.7 已验证 Keeper [2.2.2](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.2) 的 API，并兼容旧版成本与认证账户分布字段。Keeper 2.2.2 仅提供维度聚合与成本总额，不再提供输入、输出及缓存费用分项。
 
+面板 0.5.8 适配 Keeper [2.2.3](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.3) 的新额度缓存格式。账户页能区分积分、美元余额、剩余次数、未知和无限，单独标记到期时间；只有实际的剩余百分比才显示进度条。
+
 ## 如何使用
 
 1. 从 [GitHub Releases](https://github.com/wlyzqm/Keeper-UsagePanel/releases/latest) 下载最新版。推荐使用 `KeeperUsagePanel_<版本>_x64-setup.exe`；已有 Microsoft WebView2 Runtime 时也可直接运行便携版 `KeeperUsagePanel.exe`。

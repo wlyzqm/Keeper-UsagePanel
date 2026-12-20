@@ -17,6 +17,20 @@ export function createPreview(search) {
     offline = search.get("state") === "offline",
     long = search.get("state") === "long",
     costMode = search.get("cost") || "complete";
+  const balanceRows =
+    search.get("quota") === "balance"
+      ? [
+          { label: "积分", metric: "credits", remaining: 0 },
+          {
+            label: "余额",
+            metric: "usd",
+            remaining: 12.5,
+            expiresAt: "2030-01-01T00:00:00Z",
+          },
+          { label: "活动卡", metric: "times", remaining: 2 },
+          { label: "窗口", remainingFraction: 0 },
+        ]
+      : null;
   const stats = {
     total_tokens: empty ? 0 : 295139623,
     total_requests: empty ? 0 : 2493,
@@ -353,46 +367,48 @@ export function createPreview(search) {
                   refreshed_at: sample.sampled_at,
                   quota: {
                     subscription: { plan: index ? "Pro 20x" : "Plus" },
-                    quota: index
-                      ? [
-                          {
-                            label: "GPT-5.3-Codex-Spark-5h",
-                            remainingFraction: 0.51,
-                            resetAt: sample.sampled_at,
-                          },
-                          {
-                            label: "GPT-5.3-Codex-Spark-Weekly",
-                            usedPercent: 64,
-                            resetAt: sample.sampled_at,
-                          },
-                          {
-                            label: "Weekly",
-                            usedPercent: 100,
-                            resetAt: sample.sampled_at,
-                          },
-                        ]
-                      : [
-                          {
-                            label: "GPT-5.3-Codex-5h",
-                            remainingFraction: 0.82,
-                            resetAt: sample.sampled_at,
-                          },
-                          {
-                            label: "GPT-5.3-Codex-Spark-5h",
-                            usedPercent: 34,
-                            resetAt: sample.sampled_at,
-                          },
-                          {
-                            label: "Weekly",
-                            usedPercent: 28,
-                            resetAt: sample.sampled_at,
-                          },
-                          {
-                            label: "GPT-5.3-Codex-Spark-Weekly",
-                            usedPercent: 7,
-                            resetAt: sample.sampled_at,
-                          },
-                        ],
+                    quota:
+                      (!index && balanceRows) ||
+                      (index
+                        ? [
+                            {
+                              label: "GPT-5.3-Codex-Spark-5h",
+                              remainingFraction: 0.51,
+                              resetAt: sample.sampled_at,
+                            },
+                            {
+                              label: "GPT-5.3-Codex-Spark-Weekly",
+                              usedPercent: 64,
+                              resetAt: sample.sampled_at,
+                            },
+                            {
+                              label: "Weekly",
+                              usedPercent: 100,
+                              resetAt: sample.sampled_at,
+                            },
+                          ]
+                        : [
+                            {
+                              label: "GPT-5.3-Codex-5h",
+                              remainingFraction: 0.82,
+                              resetAt: sample.sampled_at,
+                            },
+                            {
+                              label: "GPT-5.3-Codex-Spark-5h",
+                              usedPercent: 34,
+                              resetAt: sample.sampled_at,
+                            },
+                            {
+                              label: "Weekly",
+                              usedPercent: 28,
+                              resetAt: sample.sampled_at,
+                            },
+                            {
+                              label: "GPT-5.3-Codex-Spark-Weekly",
+                              usedPercent: 7,
+                              resetAt: sample.sampled_at,
+                            },
+                          ]),
                   },
                 })),
           };
@@ -403,7 +419,7 @@ export function createPreview(search) {
                 refreshed_at: sample.sampled_at,
                 quota: {
                   subscription: { plan: "Plus" },
-                  quota: [
+                  quota: balanceRows || [
                     {
                       label: "GPT-5.3-Codex-5h",
                       remainingFraction: 0.82,

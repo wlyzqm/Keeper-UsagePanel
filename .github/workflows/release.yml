@@ -91,8 +91,8 @@ jobs:
           portable = 'KeeperUsagePanel.exe'
           installed = f'KeeperUsagePanel_{version}_x64-setup.exe'
           notes = '\n'.join([
-              '- 适配 CPA Usage Keeper 2.2.2 的成本总额和凭证分布接口，兼容旧版返回。',
-              '- 新版接口不再提供成本分项时，仅显示服务端提供的总额，不把缺失分项显示为零。',
+              '- 适配 CPA Usage Keeper 2.2.3 新增的账户额度类型：积分、美元余额、剩余次数等。',
+              '- 区分余额为零、未知与无限；到期与重置分开显示，仅在有剩余百分比时显示进度条。',
           ])
           update = {
               'version': version,
@@ -126,6 +126,8 @@ jobs:
             const fs = require('fs');
             const crypto = require('crypto');
             const { version, tag } = JSON.parse(fs.readFileSync('release-manifest.json', 'utf8'));
+            const update = JSON.parse(fs.readFileSync('release-assets/update.json', 'utf8'));
+            if (update.version !== version || !update.notes?.trim()) throw new Error('Update metadata does not match the release.');
             const sha = process.env.BUILD_SHA;
             const files = fs.readdirSync('release-assets');
             let release;
@@ -156,8 +158,7 @@ jobs:
             const body = [
               `Windows 10 / 11 x64 · Keeper UsagePanel ${version}`,
               '',
-              '- 适配 CPA Usage Keeper 2.2.2 的成本总额和凭证分布接口，兼容旧版返回。',
-              '- 新版接口不再提供成本分项时，仅显示服务端提供的总额，不把缺失分项显示为零。',
+              update.notes,
               `- Keeper 请求按管理员或 sk 登录写入 Keeper-UsagePanel_${version} User-Agent；未改变连接参数时保存设置不重复登录。`,
               '- setup.exe：安装版；缺少 WebView2 时联网安装。',
               '- win-x64.zip：便携版、使用说明与界面预览；需已有 WebView2。',
